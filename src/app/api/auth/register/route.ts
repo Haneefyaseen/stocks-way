@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
-import { DatabaseConnectionError, getDatabaseErrorMessage } from "@/lib/mysql";
 import { createUser, findUserByEmail } from "@/lib/users";
 
 export async function POST(request: Request) {
@@ -46,10 +45,9 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("POST /api/auth/register failed", error);
-    const status = error instanceof DatabaseConnectionError ? 503 : 500;
     return NextResponse.json(
-      { success: false, message: getDatabaseErrorMessage(error) },
-      { status },
+      { success: false, message: "Registration failed. Please try again." },
+      { status: 500 },
     );
   }
 }

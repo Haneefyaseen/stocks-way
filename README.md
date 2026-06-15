@@ -1,23 +1,23 @@
 # Stocks Way
 
-Starter setup using:
+Full-stack stock forecast platform using:
 
 - Next.js (App Router)
 - Tailwind CSS
-- MongoDB (via Mongoose)
+- MongoDB Atlas (via Mongoose SRV connection)
 
 ## 1) Configure environment variables
 
-Create `.env.local` from `.env.example` and set your values.
+Copy `.env.example` to `.env.local` and set your values:
 
-Environment variables:
-
-- `MONGODB_URI` (for example: `mongodb://127.0.0.1:27017`)
-- `MONGODB_DB` (for example: `stocks-way`)
+- `MONGODB_URI` — MongoDB Atlas SRV URL (e.g. `mongodb+srv://user:pass@cluster.mongodb.net/?retryWrites=true&w=majority`)
+- `MONGODB_DB` — database name (e.g. `stocks-way`)
+- `JWT_SECRET` — secret for auth session tokens
 
 ## 2) Run the app
 
 ```bash
+npm install
 npm run dev
 ```
 
@@ -25,14 +25,13 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## API endpoints
 
-- `GET /api/stocks` - list all stocks
-- `POST /api/stocks` - create a stock
+### Auth
+- `POST /api/auth/register` — create account
+- `POST /api/auth/login` — sign in
+- `POST /api/auth/logout` — sign out
+- `GET /api/auth/me` — current session user
 
-Example `POST /api/stocks` body:
-
-```json
-{
-  "symbol": "AAPL",
-  "companyName": "Apple Inc."
-}
-```
+### Stocks
+- `GET /api/stocks` — list all stocks
+- `POST /api/stocks` — create a stock
+- `GET /api/stocks/[symbol]` — get stock by symbol

@@ -1,6 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { findUserById } from "@/lib/users";
-import { toSafeUser, type SafeUser } from "@/lib/mysql";
+import { toSafeUser, type SafeUser } from "@/models/User";
+
+export type { SafeUser };
 
 export async function getCurrentUser(): Promise<SafeUser | null> {
   const session = await getSession();

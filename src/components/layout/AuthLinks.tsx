@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type AuthUser = {
-  id: number;
+  id: string;
   name: string;
   email: string;
 };

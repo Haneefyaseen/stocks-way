@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { SafeUser } from "@/lib/mysql";
+import type { SafeUser } from "@/models/User";
 
 const sidebarLinks = [
   {

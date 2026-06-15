@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { findUserById } from "@/lib/users";
-import { toSafeUser } from "@/lib/mysql";
+import { toSafeUser } from "@/models/User";
 
 export async function GET() {
   try {

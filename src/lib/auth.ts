@@ -1,14 +1,14 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import type { SafeUser } from "@/lib/mysql";
+import type { SafeUser } from "@/models/User";
 
 const JWT_SECRET = process.env.JWT_SECRET || "stocks-way-dev-secret-change-in-production";
 const COOKIE_NAME = "stocksway_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 type SessionPayload = {
-  userId: number;
+  userId: string;
   email: string;
   name: string;
 };
@@ -41,7 +41,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (
-      typeof payload.userId !== "number" ||
+      typeof payload.userId !== "string" ||
       typeof payload.email !== "string" ||
       typeof payload.name !== "string"
     ) {

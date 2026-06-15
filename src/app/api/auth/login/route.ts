@@ -4,8 +4,8 @@ import {
   setSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
-import { toSafeUser, DatabaseConnectionError, getDatabaseErrorMessage } from "@/lib/mysql";
 import { findUserByEmail } from "@/lib/users";
+import { toSafeUser } from "@/models/User";
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const valid = await verifyPassword(password, user.password_hash);
+    const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
       return NextResponse.json(
         { success: false, message: "Invalid email or password." },
@@ -47,10 +47,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, data: { user: safeUser } });
   } catch (error) {
     console.error("POST /api/auth/login failed", error);
-    const status = error instanceof DatabaseConnectionError ? 503 : 500;
     return NextResponse.json(
-      { success: false, message: getDatabaseErrorMessage(error) },
-      { status },
+      { success: false, message: "Sign in failed. Please try again." },
+      { status: 500 },
     );
   }
 }

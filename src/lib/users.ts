@@ -1,22 +1,22 @@
-import type { ResultSetHeader } from "mysql2";
-import { initMysql, toSafeUser, type SafeUser, type UserRow } from "@/lib/mysql";
+import { connectToDatabase } from "@/lib/mongodb";
+import { toSafeUser, User, type SafeUser, type UserDocument } from "@/models/User";
+import mongoose from "mongoose";
 
-export async function findUserByEmail(email: string): Promise<UserRow | null> {
-  const pool = await initMysql();
-  const [rows] = await pool.query<UserRow[]>(
-    "SELECT * FROM users WHERE email = ? LIMIT 1",
-    [email.toLowerCase().trim()],
-  );
-  return rows[0] ?? null;
+export type { SafeUser };
+
+export async function findUserByEmail(email: string): Promise<(UserDocument & { _id: mongoose.Types.ObjectId }) | null> {
+  await connectToDatabase();
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).lean();
+  return user as (UserDocument & { _id: mongoose.Types.ObjectId }) | null;
 }
 
-export async function findUserById(id: number): Promise<UserRow | null> {
-  const pool = await initMysql();
-  const [rows] = await pool.query<UserRow[]>(
-    "SELECT * FROM users WHERE id = ? LIMIT 1",
-    [id],
-  );
-  return rows[0] ?? null;
+export async function findUserById(id: string): Promise<(UserDocument & { _id: mongoose.Types.ObjectId }) | null> {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  await connectToDatabase();
+  const user = await User.findById(id).lean();
+  return user as (UserDocument & { _id: mongoose.Types.ObjectId }) | null;
 }
 
 export async function createUser(
@@ -24,18 +24,11 @@ export async function createUser(
   email: string,
   passwordHash: string,
 ): Promise<SafeUser> {
-  const pool = await initMysql();
-  const normalizedEmail = email.toLowerCase().trim();
-  const trimmedName = name.trim();
-
-  const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-    [trimmedName, normalizedEmail, passwordHash],
-  );
-
-  const user = await findUserById(result.insertId);
-  if (!user) {
-    throw new Error("Failed to create user.");
-  }
+  await connectToDatabase();
+  const user = await User.create({
+    name: name.trim(),
+    email: email.toLowerCase().trim(),
+    passwordHash,
+  });
   return toSafeUser(user);
 }
