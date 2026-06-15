@@ -13,7 +13,7 @@ export function StockCard({ stock, index = 0 }: StockCardProps) {
   return (
     <Link
       href={`/stocks/${stock.symbol}`}
-      className="group animate-fade-up block rounded-2xl border border-white/10 bg-white/3 p-6 backdrop-blur-sm transition-all hover:border-emerald-500/30 hover:bg-white/[0.06] hover:shadow-xl hover:shadow-emerald-500/5"
+      className="group animate-fade-up block rounded-2xl border border-white/10 bg-white/3 p-6 backdrop-blur-sm transition-all hover:border-emerald-500/30 hover:bg-white/6 hover:shadow-xl hover:shadow-emerald-500/5"
       style={{ animationDelay: `${index * 80}ms` }}
     >
       <div className="flex items-start justify-between">
